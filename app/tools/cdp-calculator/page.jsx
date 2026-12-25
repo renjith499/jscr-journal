@@ -55,7 +55,7 @@ const structuredData = {
 
 export default function CDPCalculatorPage() {
   return (
-    <main className="bg-paper dark:bg-slate-950">
+    <main className="journal-resource-page bg-paper dark:bg-slate-950">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <section className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 lg:grid-cols-[.95fr_1.05fr] lg:px-8 lg:py-20">

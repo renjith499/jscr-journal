@@ -1,5 +1,4 @@
 import { getArticles } from "@/lib/github/articles";
-import { fallbackArticles } from "@/lib/sample-data";
 
 const baseUrl = "https://www.jscr.in";
 
@@ -18,7 +17,7 @@ const pages = [
 
 export default async function sitemap() {
   const result = await getArticles();
-  const articles = result.ok && result.articles.length ? result.articles : fallbackArticles;
+  const articles = result.ok ? result.articles : [];
   const now = new Date();
 
   return [

@@ -1,25 +1,24 @@
-export function Footer() {
-  const groups = {
-    "About the journal": ["Aims and scope", "Editorial board", "Indexing", "Open access"],
-    "Article categories": ["FEA", "CFD", "Robotics", "Renewable energy"],
-    "Submission guidelines": ["Author guidelines", "Peer review", "Publication ethics", "Manuscript templates"],
-    Contact: ["research@desyngo.com", "JSCR editorial office", "Partnerships", "Submission support"],
-  };
+import Link from "next/link";
 
+const groups = [
+  ["Journal", [["Articles", "/#articles"], ["Subjects", "/#categories"], ["About the journal", "/#about"], ["Submit manuscript", "/submit-paper"]]],
+  ["Research resources", [["Research tools", "/tools"], ["Graph digitizer", "/tools/graph-digitizer"], ["Material models", "/tools/material-models"], ["Markdown editor", "/md"]]],
+  ["Learning & outreach", [["Learning activities", "/learn"], ["Mahi’s Vault", "/learn/mahis-vault"]]],
+  ["Editorial office", [["research@desyngo.com", "mailto:research@desyngo.com"]]],
+];
+
+export function Footer() {
   return (
-    <footer id="about" className="bg-primary text-white">
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
-        {Object.entries(groups).map(([title, links]) => (
-          <div key={title}>
-            <h3 className="font-extrabold">{title}</h3>
-            <ul className="mt-4 space-y-2 text-sm text-blue-100">
-              {links.map((link) => <li key={link}><a href="/#home" className="transition hover:text-accent">{link}</a></li>)}
-            </ul>
-          </div>
-        ))}
-      </div>
-      <div className="border-t border-white/10 px-5 py-5 text-center text-sm text-blue-100">
-        Copyright 2026 Journal of Scientific Computing &amp; Research. All rights reserved.
+    <footer className="journal-footer">
+      <div className="journal-container">
+        <div className="journal-footer-intro">
+          <span className="journal-footer-wordmark">JSCR</span>
+          <p>Journal of Scientific Computing &amp; Research</p>
+        </div>
+        <div className="journal-footer-grid">
+          {groups.map(([title, links]) => <div key={title}><h3>{title}</h3><ul>{links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul></div>)}
+        </div>
+        <p className="journal-copyright">© 2026 Journal of Scientific Computing &amp; Research. All rights reserved.</p>
       </div>
     </footer>
   );

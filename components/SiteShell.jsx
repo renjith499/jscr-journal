@@ -24,7 +24,7 @@ export function SiteShell({ children }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-paper font-sans text-ink dark:bg-slate-950 dark:text-slate-100">
+    <div className="journal-site min-h-screen bg-paper font-sans text-ink dark:bg-slate-950 dark:text-slate-100">
       <Header darkMode={darkMode} setDarkMode={setDarkMode} open={open} setOpen={setOpen} />
       {children}
       <Footer />

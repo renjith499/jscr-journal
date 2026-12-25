@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Gamepad2, GraduationCap, Sparkles } from "lucide-react";
+import { Gamepad2, GraduationCap, Sparkles } from "lucide-react";
 
 export const metadata = {
   title: "Learning and Outreach",
@@ -20,7 +20,7 @@ const items = [
 
 export default function LearnPage() {
   return (
-    <main className="min-h-[75vh] bg-paper px-5 py-16 dark:bg-slate-950 lg:px-8">
+    <main className="journal-resource-page min-h-[75vh] bg-paper px-5 py-16 dark:bg-slate-950 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="flex items-center gap-4">
           <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-cyan-100 text-primary dark:bg-cyan-950 dark:text-cyan-100">
@@ -62,11 +62,7 @@ export default function LearnPage() {
                 {text}
               </p>
               <div className="mt-6 flex items-center gap-2 text-sm font-extrabold text-accent">
-                Open{" "}
-                <ArrowRight
-                  size={17}
-                  className="transition group-hover:translate-x-1"
-                />
+                Open
               </div>
             </Link>
           ))}

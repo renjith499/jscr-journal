@@ -1,41 +1,72 @@
-import { Filter, Search } from "lucide-react";
+"use client";
 
-const categories = ["FEA", "CFD", "Composites", "Robotics", "Renewable Energy", "AI in Engineering"];
+import { useMemo, useState } from "react";
+import { Search, SlidersHorizontal } from "lucide-react";
+import { FeaturedArticle } from "./FeaturedArticle";
+import { ArticleGrid } from "./ArticleGrid";
 
-export function SearchFilters() {
+const defaultCategories = ["FEA", "CFD", "Composites", "Robotics", "Renewable Energy", "AI in Engineering"];
+const empty = { year: "", author: "", journal: "", access: "", review: "" };
+const normalize = value => String(value ?? "").trim().toLowerCase();
+const uniq = values => [...new Set(values.filter(Boolean))].sort();
+
+export function SearchFilters({ articles = [], catalogueAvailable = true }) {
+  const [query, setQuery] = useState("");
+  const [subject, setSubject] = useState("");
+  const [advanced, setAdvanced] = useState(false);
+  const [filters, setFilters] = useState(empty);
+  const categories = uniq([...defaultCategories, ...articles.map(article => article.category)]);
+  const year = article => String(article.date || "").slice(0, 4);
+  const options = {
+    year: uniq(articles.map(year)).reverse(),
+    author: uniq(articles.flatMap(article => article.authors || [])),
+    journal: uniq(articles.map(article => article.journal || "JSCR")),
+    access: ["Open access", "Restricted", "Not recorded"],
+    review: ["Peer reviewed", "Not peer reviewed", "Not recorded"],
+  };
+  const accessStatus = article => article.openAccess === true ? "Open access" : article.openAccess === false ? "Restricted" : "Not recorded";
+  const reviewStatus = article => article.peerReviewed === true ? "Peer reviewed" : article.peerReviewed === false ? "Not peer reviewed" : "Not recorded";
+  const visible = useMemo(() => articles.filter(article => {
+    const haystack = [article.title, article.abstract, article.doi, article.category, article.journal || "JSCR", ...(article.authors || []), ...(article.keywords || [])].map(normalize).join(" ");
+    return normalize(query).split(/\s+/).filter(Boolean).every(word => haystack.includes(word))
+      && (!subject || normalize(article.category) === normalize(subject) || (article.keywords || []).some(word => normalize(word) === normalize(subject)))
+      && (!filters.year || year(article) === filters.year)
+      && (!filters.author || article.authors?.includes(filters.author))
+      && (!filters.journal || (article.journal || "JSCR") === filters.journal)
+      && (!filters.access || accessStatus(article) === filters.access)
+      && (!filters.review || reviewStatus(article) === filters.review);
+  }), [articles, filters, query, subject]);
+
+  const searching = Boolean(query.trim() || subject || Object.values(filters).some(Boolean));
   return (
-    <section id="articles" className="border-y border-slate-200 bg-white py-10 dark:border-slate-700 dark:bg-slate-900">
-      <div className="mx-auto max-w-7xl px-5 lg:px-8">
-        <div className="grid gap-5 lg:grid-cols-[1fr_auto]">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={22} />
-            <input className="h-14 w-full rounded-md border border-slate-200 bg-paper pl-12 pr-4 text-base font-medium outline-none transition focus:border-accent focus:ring-4 focus:ring-cyan-100 dark:border-slate-700 dark:bg-slate-950 dark:focus:ring-cyan-950" placeholder="Search articles, authors, DOI, journal, or keywords" />
-          </div>
-          <button className="inline-flex h-14 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-bold text-white transition hover:bg-accent">
-            <Filter size={18} /> Advanced Search
-          </button>
-        </div>
-
-        <div id="categories" className="mt-6 flex flex-wrap gap-2.5">
-          {categories.map((category) => (
-            <button key={category} className="rounded-md border border-cyan-200 bg-cyan-50 px-3.5 py-2 text-sm font-bold text-primary transition hover:-translate-y-0.5 hover:border-accent hover:bg-white hover:text-accent dark:border-cyan-900 dark:bg-slate-950 dark:text-cyan-100">
-              {category}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {["Year", "Author", "Journal", "Open Access", "Peer Reviewed"].map((filter) => (
-            <label key={filter} className="text-sm font-bold text-slate-600 dark:text-slate-300">
-              {filter}
-              <select className="mt-2 h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-500 outline-none focus:border-accent dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
-                <option>Any {filter}</option>
-                <option>Selected</option>
-              </select>
-            </label>
-          ))}
-        </div>
+    <section id="articles" className="journal-section">
+      <div className="journal-section-heading"><h2>{searching ? "Search results" : "Latest research"}</h2></div>
+      <div className="journal-search-row">
+        <label className="journal-search">
+          <Search size={19} aria-hidden="true" />
+          <span className="sr-only">Search articles</span>
+          <input id="article-query" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search title, author, DOI or keywords" />
+        </label>
+        <button type="button" aria-expanded={advanced} aria-controls="journal-advanced-filters" className="journal-filter-button" onClick={() => setAdvanced(!advanced)}><SlidersHorizontal size={17} /> Filters</button>
       </div>
+      <div id="categories" className="journal-subjects" aria-label="Filter by subject">
+        {["", ...categories].map(category => <button key={category || "all"} type="button" aria-pressed={subject === category} className={subject === category ? "journal-subject-active" : ""} onClick={() => setSubject(category)}>{category || "All subjects"}</button>)}
+      </div>
+      {advanced && (
+        <div id="journal-advanced-filters" className="journal-advanced-filters">
+          {[["year", "Year"], ["author", "Author"], ["journal", "Journal"], ["access", "Open access"], ["review", "Peer review"]].map(([key, label]) => (
+            <label key={key}>{label}<select value={filters[key]} onChange={event => setFilters(current => ({ ...current, [key]: event.target.value }))}><option value="">Any</option>{options[key].map(option => <option key={option} value={option}>{option}</option>)}</select></label>
+          ))}
+        </div>
+      )}
+      <div className="journal-results">
+        <p role="status">{catalogueAvailable ? `${visible.length} ${visible.length === 1 ? "article" : "articles"}` : "Catalogue unavailable"}</p>
+        {(query || subject || Object.values(filters).some(Boolean)) && <button type="button" className="journal-text-link" onClick={() => { setQuery(""); setSubject(""); setFilters(empty); }}>Clear filters</button>}
+      </div>
+      {!catalogueAvailable ? <p className="journal-notice">The article catalogue is temporarily unavailable. You can still use the research tools and learning resources.</p> :
+        !visible.length ? <p className="journal-notice">{searching ? "No articles match the current search." : "No articles are currently listed."}</p> :
+        searching ? <ArticleGrid articles={visible} /> :
+        <><FeaturedArticle article={visible[0]} /><ArticleGrid articles={visible.slice(1)} /></>}
     </section>
   );
 }

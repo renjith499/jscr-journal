@@ -23,6 +23,7 @@ export async function generateMetadata({ params }) {
   const canonical = `https://www.jscr.in/articles/${article.slug}`;
   return {
     title: article.title,
+    robots: result.ok ? undefined : { index: false, follow: false },
     description: article.abstract,
     alternates: { canonical },
     openGraph: {

@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function SubmitPaperPage() {
   return (
-    <main className="bg-paper dark:bg-slate-950">
+    <main className="journal-resource-page bg-paper dark:bg-slate-950">
       <section className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 lg:grid-cols-[0.95fr_1.05fr] lg:px-8 lg:py-20">
           <div>

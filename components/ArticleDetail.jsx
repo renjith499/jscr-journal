@@ -1,17 +1,22 @@
-import { CalendarDays, Download, Share2, UserRound } from "lucide-react";
+import { Download } from "lucide-react";
+import Link from "next/link";
 import { CitationBox } from "./CitationBox";
 import { MarkdownRenderer } from "./MarkdownRenderer";
 import { ScientificThumbnail } from "./ScientificThumbnail";
+import { ShareArticle } from "./ShareArticle";
 import { TableOfContents } from "./TableOfContents";
 
 function formatDate(value) {
   if (!value) return "Not specified";
-  return new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day: "numeric" }).format(new Date(value));
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(date);
 }
 
 export function ArticleDetail({ article, sourceStatus }) {
-  const metricsSeed = Math.max(article.title.length, 10);
   const canonicalUrl = `https://www.jscr.in/articles/${article.slug}`;
+  const isSample = sourceStatus === "sample";
+  const content = (article.content || "").replace(/^\s*# +([^\n]+)\n/, (line, heading) =>
+    heading.trim() === article.title.trim() ? "" : line);
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "ScholarlyArticle",
@@ -21,7 +26,7 @@ export function ArticleDetail({ article, sourceStatus }) {
     mainEntityOfPage: canonicalUrl,
     datePublished: article.date,
     dateModified: article.lastUpdated || article.date,
-    author: article.authors?.map((name) => ({ "@type": "Person", name })),
+    author: article.authors?.map(name => ({ "@type": "Person", name })),
     keywords: article.keywords?.join(", "),
     publisher: { "@id": "https://www.jscr.in/#organization" },
     isPartOf: { "@type": "Periodical", name: "Journal of Scientific Computing & Research", issn: article.issn || undefined },
@@ -30,72 +35,48 @@ export function ArticleDetail({ article, sourceStatus }) {
   };
 
   return (
-    <main className="bg-paper py-12 dark:bg-slate-950">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-8">
-        <article className="rounded-lg border border-slate-200 bg-white p-6 shadow-soft dark:border-slate-700 dark:bg-slate-900 lg:p-9">
-          <div className="mb-5 flex flex-wrap gap-2">
-            <span className="rounded-md bg-cyan-50 px-3 py-1.5 text-xs font-extrabold uppercase text-primary dark:bg-cyan-950 dark:text-cyan-100">{article.category}</span>
+    <main className="journal-container journal-paper journal-main">
+      {!isSample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />}
+      <div className="journal-breadcrumb"><Link href="/">JSCR</Link> / <Link href="/#articles">Articles</Link> / {article.category}</div>
+      {isSample && <p className="journal-notice">Demonstration article — not a verified published paper.</p>}
+      <div className="journal-paper-grid">
+        <article className="min-w-0">
+          <div className="journal-paper-header">
+            <p className="journal-article-meta">{article.category}{article.date && <> · {formatDate(article.date)}</>}</p>
+            <h1>{article.title}</h1>
+            <p className="journal-paper-authors">{article.authors?.join(", ")}</p>
+            <dl className="journal-paper-meta">
+              <div><dt>DOI</dt><dd>{article.doi && !isSample ? <a href={`https://doi.org/${article.doi}`} target="_blank" rel="noreferrer" className="journal-text-link break-all">{article.doi}</a> : "Not assigned"}</dd></div>
+              <div><dt>Published</dt><dd>{isSample ? "Demonstration" : formatDate(article.date)}</dd></div>
+              <div><dt>Last updated</dt><dd>{formatDate(article.lastUpdated)}</dd></div>
+            </dl>
+            <div className="journal-article-actions">
+              {article.pdfUrl && <a href={article.pdfUrl} className="journal-primary-action"><Download size={17} /> Download PDF</a>}
+              <a href="#citation" className="journal-action-button">Cite</a>
+              <ShareArticle title={article.title} url={canonicalUrl} />
+            </div>
           </div>
-          <h1 className="text-3xl font-extrabold leading-tight text-primary dark:text-white lg:text-5xl">{article.title}</h1>
-          <div className="mt-6 grid gap-3 text-sm font-semibold text-slate-600 dark:text-slate-300 sm:grid-cols-2">
-            <p className="flex items-center gap-2"><UserRound size={17} className="text-accent" /> {article.authors?.join(", ")}</p>
-            <p>DOI: {article.doi || "Not assigned"}</p>
-            <p className="flex items-center gap-2"><CalendarDays size={17} className="text-accent" /> Published: {formatDate(article.date)}</p>
-            <p>Last updated: {formatDate(article.lastUpdated)}</p>
-          </div>
-
-          <div className="mt-7 flex flex-wrap gap-3">
-            {article.pdfUrl && (
-              <a href={article.pdfUrl} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-accent"><Download size={17} /> Download PDF</a>
-            )}
-            <a href="#citation" className="inline-flex items-center gap-2 rounded-md border border-slate-200 px-4 py-2.5 text-sm font-bold text-primary transition hover:border-accent hover:text-accent dark:border-slate-700 dark:text-white">Cite</a>
-            <button className="inline-flex items-center gap-2 rounded-md border border-slate-200 px-4 py-2.5 text-sm font-bold text-primary transition hover:border-accent hover:text-accent dark:border-slate-700 dark:text-white"><Share2 size={17} /> Share</button>
-          </div>
-
-          <div className="mt-8 rounded-md border-l-4 border-accent bg-cyan-50 p-5 dark:bg-slate-950">
-            <h2 className="font-extrabold text-primary dark:text-white">Abstract</h2>
-            <p className="mt-3 leading-8 text-slate-700 dark:text-slate-300">{article.abstract}</p>
-          </div>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            {article.keywords?.map((keyword) => (
-              <span key={keyword} className="rounded-md bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{keyword}</span>
-            ))}
-          </div>
-
-          <figure className="mt-8 overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950">
-            <ScientificThumbnail src={article.thumbnail} alt={article.title} />
-          </figure>
-
-          <div className="mt-8">
-            <MarkdownRenderer content={article.content} />
-          </div>
-
-          <CitationBox article={article} />
+          <section className="journal-paper-abstract">
+            <h2>Abstract</h2><p>{article.abstract}</p>
+            {!!article.keywords?.length && <p className="journal-keywords"><strong>Keywords:</strong> {article.keywords.join("; ")}</p>}
+          </section>
+          {article.thumbnail && <figure className="journal-paper-figure"><ScientificThumbnail src={article.thumbnail} alt={article.title} /></figure>}
+          <div className="journal-paper-body"><MarkdownRenderer content={content} /></div>
+          <CitationBox article={isSample ? { ...article, doi: "" } : article} />
         </article>
-
-        <aside className="h-fit lg:sticky lg:top-28">
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-card dark:border-slate-700 dark:bg-slate-900">
-            <h3 className="text-lg font-extrabold text-primary dark:text-white">Article Metrics</h3>
-            <div className="mt-5 grid gap-3">
-              {[["Views", metricsSeed * 421], ["Downloads", metricsSeed * 87], ["Citations", Math.floor(metricsSeed * 2.4)], ["Publication year", article.date ? new Date(article.date).getFullYear() : "—"]].map(([label, value]) => (
-                <div key={label} className="flex items-center justify-between rounded-md bg-slate-50 p-3 dark:bg-slate-950">
-                  <span className="text-sm font-bold text-slate-600 dark:text-slate-300">{label}</span>
-                  <span className="font-extrabold text-primary dark:text-white">{value}</span>
-                </div>
-              ))}
-            </div>
-            <h4 className="mt-7 font-extrabold text-primary dark:text-white">Author Profiles</h4>
-            <div className="mt-4 space-y-2">
-              {article.authors?.map((author) => (
-                <div key={author} className="rounded-md border border-slate-200 p-3 text-sm font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300">
-                  {author}
-                </div>
-              ))}
-            </div>
-          </div>
+        <aside className="journal-paper-aside">
           <TableOfContents headings={article.headings} />
+          <section className="journal-sidebar-section">
+            <h2>Article metrics</h2>
+            <dl className="journal-metric-list">
+              {[["Views", "Not recorded"], ["Downloads", "Not recorded"], ["Citations", "Not recorded"], ["Publication year", article.date ? String(article.date).slice(0, 4) : "Not recorded"]].map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+            </dl>
+          </section>
+          <section className="journal-sidebar-section">
+            <h2>Authors</h2>
+            <ul className="journal-author-list">{article.authors?.map(author => <li key={author}>{author}</li>)}</ul>
+          </section>
+          {!isSample && article.githubUrl && article.githubUrl !== "#" && <section className="journal-sidebar-section"><h2>Article source</h2><a className="journal-text-link" href={article.githubUrl} target="_blank" rel="noreferrer">View Markdown on GitHub</a></section>}
         </aside>
       </div>
     </main>

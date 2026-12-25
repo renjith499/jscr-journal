@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Atom, Boxes, Building2, Calculator } from "lucide-react";
+import { Atom, Boxes, Building2, Calculator } from "lucide-react";
 import { MaterialLibraryPanel } from "@/components/material-models/MaterialLibraryPanel";
 
 export const metadata = {
@@ -32,7 +32,7 @@ const tools = [
 
 export default function MaterialModelsPage() {
   return (
-    <main className="min-h-[75vh] bg-paper px-5 py-16 dark:bg-slate-950 lg:px-8">
+    <main className="journal-resource-page min-h-[75vh] bg-paper px-5 py-16 dark:bg-slate-950 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="flex items-center gap-4">
           <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-cyan-100 text-primary dark:bg-cyan-950 dark:text-cyan-100"><Atom size={34} /></div>
@@ -50,7 +50,7 @@ export default function MaterialModelsPage() {
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-cyan-100 text-primary dark:bg-cyan-950 dark:text-cyan-100"><Icon size={24} /></div>
               <h2 className="mt-5 text-xl font-extrabold text-primary dark:text-white">{title}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{text}</p>
-              <span className="mt-5 flex items-center gap-2 text-sm font-extrabold text-accent">Open calculator <ArrowRight size={16} className="transition group-hover:translate-x-1" /></span>
+              <span className="mt-5 flex items-center gap-2 text-sm font-extrabold text-accent">Open calculator </span>
             </Link>
           ))}
         </div>

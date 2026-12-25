@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   Atom,
   ScanSearch,
   ShieldCheck,
@@ -42,7 +41,7 @@ const categories = [
 
 export default function ToolsPage() {
   return (
-    <main className="min-h-[75vh] bg-paper px-5 py-16 dark:bg-slate-950 lg:px-8">
+    <main className="journal-resource-page min-h-[75vh] bg-paper px-5 py-16 dark:bg-slate-950 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <p className="text-sm font-bold uppercase tracking-[.2em] text-accent">
           Journal Research Resources
@@ -84,11 +83,7 @@ export default function ToolsPage() {
                     {text}
                   </p>
                   <div className="mt-6 flex items-center gap-2 text-sm font-extrabold text-accent">
-                    Open tool{" "}
-                    <ArrowRight
-                      size={17}
-                      className="transition group-hover:translate-x-1"
-                    />
+                    Open tool
                   </div>
                 </Link>
               ))}
