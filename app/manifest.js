@@ -5,8 +5,8 @@ export default function manifest() {
     description: "Engineering research tools and scientific articles.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f8fafc",
-    theme_color: "#083344",
+    background_color: "#fcfbf9",
+    theme_color: "#783a37",
     lang: "en-IN",
   };
 }

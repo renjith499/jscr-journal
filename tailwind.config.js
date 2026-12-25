@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+import colors from "tailwindcss/colors";
+
 export default {
   darkMode: "class",
   content: [
@@ -10,18 +12,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: "#1E3A5F",
-        accent: "#00B4D8",
-        paper: "#F8FAFC",
-        ink: "#1F2937",
+        primary: "#39322E",
+        accent: "#803C39",
+        paper: "#FCFBF9",
+        ink: "#302E2A",
+        slate: colors.stone,
       },
       fontFamily: {
         sans: ["Inter", "Poppins", "ui-sans-serif", "system-ui", "sans-serif"],
         serif: ["Merriweather", "Georgia", "ui-serif", "serif"],
       },
       boxShadow: {
-        soft: "0 18px 45px rgba(30, 58, 95, 0.10)",
-        card: "0 12px 28px rgba(15, 23, 42, 0.08)",
+        soft: "0 18px 45px rgba(44, 38, 31, 0.08)",
+        card: "0 12px 28px rgba(44, 38, 31, 0.06)",
       },
     },
   },
