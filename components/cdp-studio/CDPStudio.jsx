@@ -13,6 +13,8 @@ import {
   abaqusLibraryFileName,
   generateAbaqus2020Library,
 } from "@/lib/cdp-studio/abaqus-library";
+import { PrecisionField } from "@/components/material-models/PrecisionField";
+import { normalizeDecimalPlaces, normalizePointCount } from "@/lib/material-models/number-format";
 import { addMaterial } from "@/lib/material-models/library-store";
 import { CDPEmailGateModal } from "./CDPEmailGateModal";
 import { CDPReviewPromptModal } from "./CDPReviewPromptModal";
@@ -234,6 +236,14 @@ export function CDPStudio() {
             onChange={(v) => set("nu", v)}
           />
         </div>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <PrecisionField label="Decimal places" min={0} max={100} value={i.decimalPlaces} normalize={normalizeDecimalPlaces} onChange={v => set("decimalPlaces", v)} />
+          <PrecisionField label="Compression points" min={3} max={1000} value={i.compressionPoints} normalize={normalizePointCount} fallback={defaults.compressionPoints} onChange={v => set("compressionPoints", v)} />
+          <PrecisionField label="Tension points" min={3} max={1000} value={i.tensionPoints} normalize={normalizePointCount} fallback={defaults.tensionPoints} onChange={v => set("tensionPoints", v)} />
+        </div>
+        <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
+          Each count includes the first zero coordinate and applies to both the response and damage tables (minimum 3). Custom compression counts include peak strength. Extra digits preserve small values and valid table coordinates.
+        </p>
         <details className="mt-5 border-t pt-4 dark:border-slate-700">
           <summary className="cursor-pointer text-xs font-extrabold uppercase tracking-wide">
             CDP flow parameters

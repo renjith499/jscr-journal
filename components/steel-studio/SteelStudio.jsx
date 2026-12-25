@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BookmarkPlus, CheckCircle2, Clipboard, Download, TriangleAlert } from "lucide-react";
 import { defaults, gradePresets, generate } from "@/lib/steel-studio/model";
 import { abaqusLibraryFileName, generateAbaqus2020Library } from "@/lib/steel-studio/abaqus-library";
+import { PrecisionField } from "@/components/material-models/PrecisionField";
+import { normalizeDecimalPlaces, normalizePointCount } from "@/lib/material-models/number-format";
 import { addMaterial } from "@/lib/material-models/library-store";
 import { SteelEmailGateModal } from "./SteelEmailGateModal";
 import { SteelReviewPromptModal } from "./SteelReviewPromptModal";
@@ -191,6 +193,13 @@ export function SteelStudio() {
           <Field label="Poisson ratio" value={i.nu} onChange={(v) => set("nu", v)} />
           <Field label="Density" value={i.density} unit="kg/m³" onChange={(v) => set("density", v)} />
         </div>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <PrecisionField label="Decimal places" min={0} max={100} value={i.decimalPlaces} normalize={normalizeDecimalPlaces} onChange={v => set("decimalPlaces", v)} />
+          <PrecisionField label="Plasticity points" min={3} max={1000} value={i.plasticityPoints} normalize={normalizePointCount} fallback={defaults.plasticityPoints} onChange={v => set("plasticityPoints", v)} />
+        </div>
+        <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
+          Includes the zero-strain yield point (minimum 3). Extra digits are retained for small values and strictly increasing strain coordinates.
+        </p>
         <p className="mt-3 text-[11px] leading-4 text-slate-400">
           "Elongation at UTS" is the uniform (necking) strain, not the total elongation-at-fracture on a mill
           certificate — see the Method tab.

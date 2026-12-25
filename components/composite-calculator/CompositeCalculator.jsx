@@ -27,6 +27,8 @@ import {
   MATERIAL_REFERENCES,
   referencesFor,
 } from "@/lib/composite-calculator/material-database";
+import { PrecisionField } from "@/components/material-models/PrecisionField";
+import { normalizeDecimalPlaces, formatPlasticRows } from "@/lib/material-models/number-format";
 import { addMaterial } from "@/lib/material-models/library-store";
 import { MaterialDownloadGateModal } from "@/components/material-models/MaterialDownloadGateModal";
 import { MaterialReviewPromptModal } from "@/components/material-models/MaterialReviewPromptModal";
@@ -515,18 +517,16 @@ export function CompositeCalculator() {
         ]);
       }),
     );
-    const plasticRows = calculatedInput.plasticity?.rows || [];
-    plasticRows
-      .filter((row) => row.stress !== "" || row.strain !== "")
-      .forEach((row, index) =>
-        rows.push([
-          `Plasticity row ${index + 1}`,
-          formatMaterialNumber(row.stress, calculatedInput.decimalPlaces),
-          "MPa",
-          `Equivalent plastic strain = ${formatMaterialNumber(row.strain, calculatedInput.decimalPlaces)}`,
-          "",
-        ]),
-      );
+    const plasticRows = (calculatedInput.plasticity?.rows || [])
+      .filter(row => row.stress !== "" || row.strain !== "");
+    const formattedPlastic = formatPlasticRows(plasticRows.map(row => ({
+      stress: row.stress === "" ? NaN : Number(row.stress),
+      strain: row.strain === "" ? NaN : Number(row.strain),
+    })), calculatedInput.decimalPlaces);
+    formattedPlastic.forEach((row, index) => rows.push([
+      `Plasticity row ${index + 1}`, row[0], "MPa",
+      `Equivalent plastic strain = ${row[1]}`, "",
+    ]));
     return rows
       .map((row) =>
         row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","),
@@ -610,14 +610,15 @@ export function CompositeCalculator() {
               setInput((current) => ({ ...current, voidPercent: value }))
             }
           />
-          <Field
-            label="Decimal places"
+          <PrecisionField
+            label="Decimal places" min={0} max={100} normalize={normalizeDecimalPlaces}
             value={input.decimalPlaces}
             onChange={(value) =>
               setInput((current) => ({ ...current, decimalPlaces: value }))
             }
           />
         </div>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Extra digits are retained for small non-zero values and strictly increasing strain coordinates.</p>
         <div className="mt-4 flex flex-wrap gap-3 text-xs font-bold">
           <span className="rounded-full bg-cyan-50 px-3 py-1.5 text-primary dark:bg-cyan-950">
             Vf {(model.vf * 100).toFixed(2)}%
