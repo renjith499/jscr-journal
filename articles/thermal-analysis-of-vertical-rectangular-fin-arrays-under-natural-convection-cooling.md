@@ -8,6 +8,19 @@ keywords: ["Natural convection", "Fin array", "Thermal analysis", "Heat transfer
 thumbnail: "/images/fineff.png"
 doi: "10.5281/zenodo.20102024"
 pdf: "/pdfs/article_3.pdf"
+research:
+  contribution: "Computational comparison of fin geometry, optimum spacing, convection and thermal resistance for passive electronic cooling."
+  ideas:
+    - title: "Independent experimental replication"
+      note: "Measure heat dissipation and temperature distribution for the predicted optimum fin spacing under controlled natural convection."
+    - title: "Extend the fin geometry study"
+      note: "Investigate new geometries or operating conditions, reporting differences relative to the published baseline."
+  requestItems:
+    - "Fin dimensions and material properties"
+    - "Thermal boundary conditions and calculation assumptions"
+    - "Python calculation scripts and input files"
+    - "Numerical results and validation data"
+  materialsNote: "The paper is publicly accessible. The actual reusable files have not yet been deposited with the journal; confirm their availability and permissions before making any payment."
 ---
 
 # Thermal Analysis of Vertical Rectangular Fin Arrays Under Natural Convection Cooling

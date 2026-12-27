@@ -50,5 +50,6 @@ export default async function ArticlePage({ params }) {
     notFound();
   }
 
-  return <ArticleDetail article={article} sourceStatus={result.ok ? "github" : "sample"} />;
+  const catalogue = result.ok ? await getArticles() : { articles: [] };
+  return <ArticleDetail article={article} researchArticles={catalogue.articles} sourceStatus={result.ok ? "github" : "sample"} />;
 }

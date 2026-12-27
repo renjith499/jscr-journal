@@ -7,6 +7,7 @@ import { AuthButton } from "./auth/AuthButton";
 const navigation = [
   ["Home", "/"],
   ["Articles", "/#articles"],
+  ["Connected research", "/research-lineage"],
   ["Subjects", "/#categories"],
   ["Research tools", "/tools"],
   ["Learning & outreach", "/learn"],

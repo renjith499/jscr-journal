@@ -11,6 +11,28 @@ keywords: ["Ground effect", "Cambered aerofoil", "Differentiable CFD", "SST k-ω
 thumbnail: "https://raw.githubusercontent.com/renjith499/jscr-journal/main/public/images/cambered-wing-velocity-comparison.png"
 doi: ""
 pdf: "/pdfs/cambered-composite-wing-ground-effect.pdf"
+research:
+  contribution: "Extends the 2021 composite NACA0012 wing study with revised load and support assumptions, a differentiable CFD solver, camber modification, and numerical and structural comparisons."
+  parents:
+    - title: "Carbon fibre composite development for in-ground UAV’s with NACA0012 aerofoil wing"
+      year: "2021"
+      url: "https://doi.org/10.1016/j.matpr.2021.05.142"
+      relation: "extends"
+      note: "Original composite wing design and wind-tunnel data cited as reference 1 in the JSCR manuscript."
+  ideas:
+    - title: "Independent cambered-wing experiment"
+      note: "Measure lift, drag and surface pressure at controlled ground clearance; compare with the numerical predictions."
+    - title: "Finite-span and mesh sensitivity study"
+      note: "Repeat the 3D calculations on systematically refined meshes and investigate model sensitivity."
+    - title: "Composite structural extension"
+      note: "Investigate buckling, gust loading and support-joint behaviour beyond the original static analysis."
+  requestItems:
+    - "Wing geometry and dimensions"
+    - "Flow domain, boundary conditions and material assumptions"
+    - "Mesh and ANSYS Fluent / CFX input files"
+    - "Differentiable solver code, dependencies and benchmark cases"
+    - "Composite model files, load mapping and result data"
+  materialsNote: "The article describes the solver and numerical study. The actual reusable files have not yet been deposited with the journal; their availability, versions and sharing permissions must be confirmed with the authors."
 ---
 
 *Publication note: This is the author-provided research manuscript. Independent peer review has not been documented. The complete manuscript, including its equations, results, limitations and 38 references, is available through the PDF download above. The online abstract uses the approximate 25–27% lift-to-drag improvement calculated from Table 9; the supplied PDF is unchanged.*

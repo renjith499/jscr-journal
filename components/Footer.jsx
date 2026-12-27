@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const groups = [
   ["Journal", [["Articles", "/#articles"], ["Subjects", "/#categories"], ["About the journal", "/#about"], ["Submit manuscript", "/submit-paper"]]],
-  ["Research resources", [["Research tools", "/tools"], ["Graph digitizer", "/tools/graph-digitizer"], ["Material models", "/tools/material-models"], ["Markdown editor", "/md"]]],
+  ["Research resources", [["Connected research", "/research-lineage"], ["Research tools", "/tools"], ["Graph digitizer", "/tools/graph-digitizer"], ["Material models", "/tools/material-models"], ["Markdown editor", "/md"]]],
   ["Learning & outreach", [["Learning activities", "/learn"], ["Mahi’s Vault", "/learn/mahis-vault"]]],
   ["Editorial office", [["research@desyngo.com", "mailto:research@desyngo.com"]]],
 ];

@@ -4,6 +4,7 @@ const baseUrl = "https://www.jscr.in";
 
 const pages = [
   ["", "weekly", 1],
+  ["/research-lineage", "weekly", 0.9],
   ["/tools", "weekly", 0.9],
   ["/tools/material-models", "weekly", 0.9],
   ["/tools/cdp-calculator", "weekly", 1],

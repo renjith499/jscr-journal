@@ -5,6 +5,7 @@ import { MarkdownRenderer } from "./MarkdownRenderer";
 import { ScientificThumbnail } from "./ScientificThumbnail";
 import { ShareArticle } from "./ShareArticle";
 import { TableOfContents } from "./TableOfContents";
+import { ResearchLineageMap } from "./ResearchLineageMap";
 
 function formatDate(value) {
   if (!value) return "Not specified";
@@ -12,7 +13,7 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(date);
 }
 
-export function ArticleDetail({ article, sourceStatus }) {
+export function ArticleDetail({ article, sourceStatus, researchArticles = [] }) {
   const canonicalUrl = `https://www.jscr.in/articles/${article.slug}`;
   const isSample = sourceStatus === "sample";
   const content = (article.content || "").replace(/^\s*# +([^\n]+)\n/, (line, heading) =>
@@ -54,6 +55,7 @@ export function ArticleDetail({ article, sourceStatus }) {
               {article.pdfUrl && <a href={article.pdfUrl} className="journal-primary-action"><Download size={17} /> Download PDF</a>}
               <a href="#citation" className="journal-action-button">Cite</a>
               <ShareArticle title={article.title} url={canonicalUrl} />
+              {!isSample && <Link className="journal-action-button" href={`/research-lineage?article=${encodeURIComponent(article.slug)}#research-materials`}>Request research materials</Link>}
             </div>
           </div>
           <section className="journal-paper-abstract">
@@ -62,10 +64,15 @@ export function ArticleDetail({ article, sourceStatus }) {
           </section>
           {article.thumbnail && <figure className="journal-paper-figure"><ScientificThumbnail src={article.thumbnail} alt={article.title} /></figure>}
           <div className="journal-paper-body"><MarkdownRenderer content={content} /></div>
+          {!isSample && <section id="research-lineage" className="mt-10" style={{ scrollMarginTop: 180 }}>
+            <ResearchLineageMap article={article} articles={researchArticles} compact />
+            <Link className="journal-text-link mt-3" href={`/research-lineage?article=${encodeURIComponent(article.slug)}`}>Explore the research lineage and propose follow-up work →</Link>
+          </section>}
           <CitationBox article={isSample ? { ...article, doi: "" } : article} />
         </article>
         <aside className="journal-paper-aside">
           <TableOfContents headings={article.headings} />
+          {!isSample && <section className="journal-sidebar-section"><h2>Connected research</h2><p>Trace where this study originated, explore follow-up ideas, or request supporting files.</p><div className="mt-3 flex flex-col items-start gap-3"><a href="#research-lineage" className="journal-text-link">Research lineage</a><Link href={`/research-lineage?article=${encodeURIComponent(article.slug)}#research-materials`} className="journal-text-link">Request research materials</Link></div></section>}
           <section className="journal-sidebar-section">
             <h2>Article metrics</h2>
             <dl className="journal-metric-list">
